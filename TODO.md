@@ -1,0 +1,128 @@
+# Xiaomi Pad 7 (uke) Linux — TODO and progress
+
+Kept up to date as work goes on. Kernel: MCC45TR's `senemos-uke-linux-kernel-mainline`
+7.3.6 plus our test layers (COPR `galaxyrac00n/uke-mcq-test`). Last update: 30 Nov 2026.
+
+Legend: ✅ done · 🔧 in progress · ⏳ planned · ❌ blocked/not possible · ❓ not tested yet
+
+## 1. Screen and touch wake time
+
+Goal: screen on and touch usable as fast as stock HyperOS after the power key.
+
+### Progress (touch ready after "screen on", 10-wake means)
+
+| Kernel / change | Touch ready | First report | Notes |
+|---|---|---|---|
+| MCC45TR 7.3.6-32 original | 1506 ms | 1294 ms | |
+| + resume without read-back / mode queries (01) | 1100 ms | 888 ms | touch boot 895 → 338 ms |
+| + panel sleeps, charger filter delay, OEM batches option (02–04) | 977–990 ms | 742–756 ms | |
+| + averaged row/column reuse, 8-frame recalibration (06), COPR 11407245 | **862 ms** | 768 ms | reuse still rejected; fast calibration works |
+| + per-node reuse, unbound touch work, exact waits, batching default, short DSI reset (08–11), COPR 11407837 | ⏳ building | | expected ~550–650 ms |
+| Stock HyperOS (rooted, same tablet) | ~339 ms (IRQ on) | | measured from the power key |
+
+Our times include ~200 ms of `kscreen-doctor` start-up before KWin commits; a real power-button press skips it.
+
+### Where the time went (traced wake, COPR 11407245)
+
+| Step | Linux | Stock | Fix |
+|---|---|---|---|
+| DSI controller reset, 2 links | 47 ms (`msleep(20)` each) | — | ⏳ 1 ms hold (patch 11) |
+| Panel prepare, serial commands | 250 ms (80 ms of 344 transfers + 121 ms sleep-out wait) | ~165–180 ms | ⏳ OEM batches by default: 181 ms (patch 10) |
+| Panel first frame | 51 ms | — | batches: ~19 ms (patch 10) |
+| Touch worker waiting for CPU 7 | 147 ms (behind real-time `card2-crtc0`) | — | ⏳ unbound workqueue (patch 09) |
+| Touch firmware download | ~100 ms of transfers | 100 ms | same as stock |
+| Touch waits/polls | ~120 ms of sleeps (fsleep slack, 10 ms polls) | — | ⏳ exact sleeps, 1 ms polls (patch 09) |
+| Calibration | 32 frames ≈ 210 ms → 8 frames ≈ 100 ms | none visible | ⏳ per-node reuse ≈ 26 ms (patch 09) |
+
+### Next
+
+- [ ] Measure COPR 11407837 (10 wakes, `touch/wake-test.sh`), check colours with batching on.
+- [ ] Measure with a real power-button press instead of `kscreen-doctor` (evdev timestamp → first touch report).
+- [ ] If still slower than stock: move the NT36532 coordinate-mode command (~92 ms) after IRQ enable, as stock does.
+- [ ] Open the PR for MCC45TR with the measured results (one PR for touch, one for panel/DSI).
+
+## 2. Miracast (wireless display to the LG C2)
+
+**What is needed**
+
+1. **Wi-Fi Direct (P2P) in the Wi-Fi driver.** The WCN6750 runs `ath11k`; its hardware table listed only
+   station and AP. The firmware supports P2P (stock HyperOS has a `p2p0` interface on the same firmware).
+2. **A separate MAC address for the P2P device.** `ath11k` only builds an address list for dual-station
+   chips, so the P2P device got `wlan0`'s MAC and the firmware asserted (`wlan_alloc_new_peer`).
+3. **wpa_supplicant + NetworkManager P2P** (Fedora ships both; NM creates `p2p-dev-wlan0`).
+4. **A Miracast source:** GNOME Network Displays (Fedora package `gnome-network-displays`), which works
+   under Plasma: screen capture through xdg-desktop-portal-kde + PipeWire, H.264 encode, RTSP.
+5. **The TV as a sink:** LG C2 "Screen Share".
+
+**How it is being implemented**
+
+| Step | Status |
+|---|---|
+| Patch: advertise P2P device/client/GO for WCN6750 (layer 08) | ✅ in COPR 11407245: `iw list` shows P2P modes, `p2p-dev-wlan0` appears |
+| Firmware crash when P2P device is created (same MAC as wlan0) | ✅ found; fix = address list when P2P is supported (layer 07) |
+| Normal Wi-Fi with P2P enabled | ✅ connected, 2.7 ms ping after the firmware restart |
+| COPR 11407837 with both patches | ⏳ building |
+| `p2p-dev-wlan0` stays up, no WPSS crash | ⏳ |
+| GNOME Network Displays finds the TV, stream starts | ⏳ |
+| TV-side check over SSH (resolution, frame rate, lock time, like `display/tvsweep.sh`) | ⏳ |
+| Encoder: software x264 first; hardware H.264 via the Iris V4L2 encoder if available | ⏳ |
+| Upstream: send both ath11k patches to linux-wireless/ath11k after testing | ⏳ |
+
+## 3. Other open items
+
+| Item | Status | Notes |
+|---|---|---|
+| UFS MCQ queue depth (bQueueDepth) | ✅ | MCC45TR PR #59 merged; LKML patch sent |
+| CTM / Night Light without modeset (DSPP) | 🔧 | MCC45TR PR #61; DSI-only version tested with the TV (all 4 mixers in use) |
+| External display via USB-C hub | ✅ | all 38 EDID modes work; 4K30 max on a 2-lane hub; 30-bit modes lock slowly on this hub/TV |
+| Offline charging goes to emergency mode | 🔧 | issue #60 (`systemctl switch-root --unit` rejected) |
+| KWin "Atomic commit failed: EBUSY" display freeze | ⏳ | seen once; needs drm.debug capture |
+| Low-battery 45 W charging test on stock HyperOS | ⏳ | deferred; at 100 % the adapter offered PPS 33 W |
+| Slot-accept service fails (`uke-cdsp-pogo-firmware` refusal) | ❓ | seen on every boot of the test kernels; report to MCC45TR |
+| All CPU cores at EL2 (MCC45TR wish) | ❌ | see section 5 |
+
+## 4. Is the kernel stable? (estimate)
+
+**Rough estimate only.** It counts what was seen working in this testing; you can still hit bugs that
+did not show up here. Scoring: works = 1, partly = 0.5, broken = 0; untested items are left out.
+
+| Feature | Stock HyperOS | Linux (MCC45TR kernel + our layers) | Score |
+|---|---|---|---|
+| Boot, UFS storage | works | works (MCQ fix) | 1 |
+| Panel 3200×2136 @ 144 Hz, 10-bit P3 | works | works | 1 |
+| Colour management (Night Light, calibration) | works | works with the DSPP patch | 1 |
+| External display (USB-C DP alt mode, MST) | works | works (4K30 on 2-lane hub, 4K60 on 4 lanes per MCC45TR) | 1 |
+| GPU acceleration (Plasma) | works | works | 1 |
+| Wi-Fi | works | works | 1 |
+| Battery reporting | works | works | 1 |
+| Ambient light / sensors | works | works (MCC45TR's sensor fusion) | 1 |
+| Power button | works | works with the logind drop-in | 1 |
+| Touch | works, ~339 ms wake | works, wake 862 ms (improving) | 0.5 |
+| Speakers | Dolby DAP + MiSound tuning | works, no tuning, quieter | 0.5 |
+| Online charging | PD PPS, Xiaomi auth | charges; 45 W not verified | 0.5 |
+| Display stability | stable | one KWin EBUSY freeze seen | 0.5 |
+| Offline charging | works | emergency mode (#60) | 0 |
+| Wi-Fi Direct / Miracast | works | in progress | 0 |
+| Cameras | front + rear | front sensor probe fails (-22) | 0 |
+| Virtualisation (KVM at EL2) | not available (Gunyah) | not available | 0 |
+| Bluetooth | works | ❓ not tested | — |
+| Stylus | works | ❓ | — |
+| Keyboard cover | works | ❓ | — |
+| Double-tap to wake | works | ❓ (driver has gesture mode) | — |
+| Suspend / screen-off power | 0.14 W median | ❓ not measured | — |
+
+**Score: 11 of 17 tested features ≈ 65 %.** Usable as a daily tablet for display, Wi-Fi, browsing and
+external monitors. Not yet for: offline charging, cameras, wireless display, or anyone relying on the
+untested items above.
+
+## 5. EL2 on all CPU cores (MCC45TR)
+
+On stock HyperOS every core starts at **EL1**: `CPU: All CPU(s) started at EL1`,
+`Running under Gunyah hypervisor`, `KVM is not available`. Qualcomm's **Gunyah** hypervisor owns EL2
+and is loaded by the signed boot chain, so Linux cannot start at EL2 by changing anything we control
+(kernel, DTB, boot image).
+
+Getting EL2 would need Gunyah replaced or bypassed in signed firmware, i.e. a **secure-boot / TrustZone
+exploit** or a vendor-provided mechanism. The closest known approach is `slbounce`, which uses
+Qualcomm's Secure Launch path on some Snapdragon Windows laptops; whether anything similar exists for
+SM7675 is unknown. Not pursued: high risk to the device and outside normal driver work.
