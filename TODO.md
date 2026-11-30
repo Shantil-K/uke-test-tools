@@ -66,9 +66,9 @@ Our times include ~200 ms of `kscreen-doctor` start-up before KWin commits; a re
 | Normal Wi-Fi with P2P enabled | ✅ connected, 2.7 ms ping after the firmware restart |
 | COPR 11407837 with both patches | ❌ firmware still asserted once at boot (13.7 s), then recovered; `p2p-dev-wlan0` listed but not usable |
 | `p2p-dev-wlan0` stays up, no WPSS crash | ✅ COPR 11411716 (layer 12): no crash at boot, random address, no workaround |
-| Wi-Fi Direct connection to the TV | ❌ 1 Dec 2026: the TV is found and negotiation succeeds, then the firmware crashes when the group interface (vdev 2) is created (`EX:kernel:0x1:WLAN RT0`), 2 of 2 attempts |
-| GNOME Network Displays finds the TV, stream starts | ⏳ |
-| TV-side check over SSH (resolution, frame rate, lock time, like `display/tvsweep.sh`) | ⏳ |
+| Wi-Fi Direct connection to the TV | ✅ with test module (layer 16): the firmware crashes on a third station-type vdev, so WCN6750 does without a separate P2P device |
+| GNOME Network Displays finds the TV, stream starts | ✅ 1 Dec 2026 05:28: 1080p30 to the LG C2, about 130 % CPU (software H.264). Needs a stable wlan0 MAC before wpa_supplicant starts; first try fails on the firewall prompt timeout, the second works |
+| TV-side check over SSH | 🔧 resolution confirmed by the TV (1920x1080); lock time and frame rate not measured |
 | Encoder: software x264 first; hardware H.264 via the Iris V4L2 encoder if available | ⏳ |
 | Upstream: send both ath11k patches to linux-wireless/ath11k after testing | ⏳ |
 
