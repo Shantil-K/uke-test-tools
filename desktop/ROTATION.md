@@ -15,11 +15,16 @@ tiled windows are left alone.
 ```
 mkdir -p ~/.local/share/kwin/scripts
 cp -r desktop/keep-windows-inside ~/.local/share/kwin/scripts/
-kwriteconfig6 --file kwinrc --group Plugins --key keep-windows-insideEnabled true
 qdbus-qt6 org.kde.KWin /KWin reconfigure
 ```
 
-To turn it off: System Settings > Window Management > KWin Scripts.
+It is on by default. To turn it off: System Settings > Window Management >
+KWin Scripts, or:
+
+```
+kwriteconfig6 --file kwinrc --group Plugins --key keep-windows-insideEnabled false
+qdbus-qt6 org.kde.KWin /KWin reconfigure
+```
 
 Result: 0 windows outside in 5 rotation positions (first version of the script;
 the timing was changed afterwards). Size and position after rotating back were
