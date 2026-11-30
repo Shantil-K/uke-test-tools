@@ -49,7 +49,8 @@ PC:      ./input-sharing/barrier-server-setup.sh trust-client <client-sha256>
 | `display/nl-toggle.sh` | tablet | toggle Night Light, count panel power-ups and EBUSY failures |
 | `desktop/battery-always.sh` | tablet | battery icon and percentage always visible: `tray-on`/`tray-off` (Plasma system tray), `lock-on`/`lock-off` (lock screen), `status`. Tested on Plasma 6.8.3 |
 | `desktop/lockscreen-battery.patch` | tablet | the lock-screen change used by it; a `plasma-desktop` update undoes it |
-| `desktop/keep-windows-inside/` | tablet | KWin script: fits windows into the screen after a rotation. Copy to `~/.local/share/kwin/scripts/`, then enable it in System Settings → Window Management → KWin Scripts. Tested on Plasma 6.8.3 |
+| `desktop/keep-windows-inside/` | tablet | KWin script: fits windows into the screen after a rotation. Copy to `~/.local/share/kwin/scripts/`, then enable it in System Settings → Window Management → KWin Scripts. Tested on Plasma 6.8.3. See `desktop/ROTATION.md` |
+| `desktop/ROTATION.md` | - | how the rotation lag and the off-screen windows were found and fixed |
 | `android/stock-snapshot.sh` | rooted HyperOS | hardware/driver snapshot of stock Android |
 | `android/charger-log.sh` | rooted HyperOS | charger/PD timeline |
 | `android/parse-android-wake.py` | any | stock touch/panel wake timing from dmesg |

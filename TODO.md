@@ -83,6 +83,9 @@ Our times include ~200 ms of `kscreen-doctor` start-up before KWin commits; a re
 | Low-battery 45 W charging test on stock HyperOS | ⏳ | deferred; at 100 % the adapter offered PPS 33 W |
 | Horizontal blank lines in a Firefox video at play/pause | ❓ | 30 Nov 2026; 0 display underruns in a 5-minute trace that included it; cause unknown |
 | Battery icon and percentage always visible | ✅ | `desktop/battery-always.sh`; the lock-screen part is for KDE upstream |
+| Windows outside the screen after a rotation | ✅ | KWin script `desktop/keep-windows-inside` |
+| Choppy screen rotation | ✅ | leftover screen-share previews from a Miracast attempt; see `desktop/ROTATION.md` |
+| Touch stops until the next wake | 🔧 | captured once (30 Nov 2026 18:07): whole panel about 74 counts above the baseline, every frame discarded; trigger unknown, see MCC45TR/senemos-uke-kernel-mainline#63 |
 | Tablet unreachable from the LAN while its own internet works | ❓ | seen once (30 Nov 2026, COPR 11407245); reconnecting Wi-Fi fixed it; broadcast/ARP receive suspected |
 | Slot-accept service fails (`uke-cdsp-pogo-firmware` refusal) | ❓ | seen on every boot of the test kernels; report to MCC45TR |
 | All CPU cores at EL2 (MCC45TR wish) | ❌ | see section 5 |
