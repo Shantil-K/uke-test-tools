@@ -17,7 +17,7 @@ Goal: screen on and touch usable as fast as stock HyperOS after the power key.
 | + resume without read-back / mode queries (01) | 1100 ms | 888 ms | touch boot 895 → 338 ms |
 | + panel sleeps, charger filter delay, OEM batches option (02–04) | 977–990 ms | 742–756 ms | |
 | + averaged row/column reuse, 8-frame recalibration (06), COPR 11407245 | **862 ms** | 768 ms | reuse still rejected; fast calibration works |
-| + per-node reuse, unbound touch work, exact waits, batching default, short DSI reset (08–11), COPR 11407837 | **596 ms** (563–652) | 570 ms | saved baseline reused on 9 of 10 wakes; RAM boot; driven by `kscreen-doctor` |
+| + per-node reuse, unbound touch work, exact waits, batching default, short DSI reset (08–11), COPR 11407837 | **610 ms** (563–710) | 575 ms | mean of 20 wakes; saved baseline reused on 9 of the first 10; first frame 305 ms (10 wakes); RAM boot; driven by `kscreen-doctor` |
 | Stock HyperOS (rooted, same tablet) | ~339 ms (IRQ on) | | measured from the power key |
 
 Our times include ~200 ms of `kscreen-doctor` start-up before KWin commits; a real power-button press skips it.
@@ -36,11 +36,12 @@ Our times include ~200 ms of `kscreen-doctor` start-up before KWin commits; a re
 
 ### Next
 
-- [x] Measure COPR 11407837 (10 wakes, `touch/wake-test.sh`): 596 ms touch ready.
+- [x] Measure COPR 11407837 (20 wakes): 610 ms touch ready.
 - [ ] Check colours by eye with batching on.
 - [ ] Measure with a real power-button press instead of `kscreen-doctor` (evdev timestamp → first touch report).
 - [ ] If still slower than stock: move the NT36532 coordinate-mode command (~92 ms) after IRQ enable, as stock does.
-- [ ] Open the PR for MCC45TR with the measured results (one PR for touch, one for panel/DSI).
+- [x] Draft PRs opened: touch (MCC45TR/senemos-uke-kernel-mainline#63), panel/DSI (#64).
+- [ ] Before marking them ready: wake with a finger on the screen, power-key wakes, drop the `wake_drift` attribute.
 
 ## 2. Miracast (wireless display to the LG C2)
 
@@ -80,6 +81,8 @@ Our times include ~200 ms of `kscreen-doctor` start-up before KWin commits; a re
 | Offline charging goes to emergency mode | 🔧 | issue #60 (`systemctl switch-root --unit` rejected) |
 | KWin "Atomic commit failed: EBUSY" display freeze | ⏳ | seen once; needs drm.debug capture |
 | Low-battery 45 W charging test on stock HyperOS | ⏳ | deferred; at 100 % the adapter offered PPS 33 W |
+| Horizontal blank lines in a Firefox video at play/pause | ❓ | 30 Nov 2026; 0 display underruns in a 5-minute trace that included it; cause unknown |
+| Battery icon and percentage always visible | ✅ | `desktop/battery-always.sh`; the lock-screen part is for KDE upstream |
 | Tablet unreachable from the LAN while its own internet works | ❓ | seen once (30 Nov 2026, COPR 11407245); reconnecting Wi-Fi fixed it; broadcast/ARP receive suspected |
 | Slot-accept service fails (`uke-cdsp-pogo-firmware` refusal) | ❓ | seen on every boot of the test kernels; report to MCC45TR |
 | All CPU cores at EL2 (MCC45TR wish) | ❌ | see section 5 |

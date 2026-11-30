@@ -47,6 +47,8 @@ PC:      ./input-sharing/barrier-server-setup.sh trust-client <client-sha256>
 | `display/tvsweep.sh` | PC | test every mode, verified by asking a rooted LG webOS TV what it receives |
 | `display/ctmtest.c` | tablet (root, desktop stopped) | CTM / gamma commits without a modeset |
 | `display/nl-toggle.sh` | tablet | toggle Night Light, count panel power-ups and EBUSY failures |
+| `desktop/battery-always.sh` | tablet | battery icon and percentage always visible: `tray-on`/`tray-off` (Plasma system tray), `lock-on`/`lock-off` (lock screen), `status`. Tested on Plasma 6.8.3 |
+| `desktop/lockscreen-battery.patch` | tablet | the lock-screen change used by it; a `plasma-desktop` update undoes it |
 | `android/stock-snapshot.sh` | rooted HyperOS | hardware/driver snapshot of stock Android |
 | `android/charger-log.sh` | rooted HyperOS | charger/PD timeline |
 | `android/parse-android-wake.py` | any | stock touch/panel wake timing from dmesg |

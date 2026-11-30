@@ -1,0 +1,25 @@
+--- a/LockScreenUi.qml
++++ b/LockScreenUi.qml
+@@ -526,7 +526,21 @@
+                 Layout.fillWidth: true
+             }
+ 
+-            Battery {}
++            // Space for the battery, which is outside the footer so that it
++            // stays visible when the footer fades out.
++            Item {
++                implicitWidth: persistentBattery.visible ? persistentBattery.implicitWidth : 0
++                implicitHeight: persistentBattery.visible ? persistentBattery.implicitHeight : 0
++            }
++        }
++
++        Battery {
++            id: persistentBattery
++            anchors {
++                right: parent.right
++                bottom: parent.bottom
++                margins: Kirigami.Units.smallSpacing
++            }
+         }
+     }
+ }
