@@ -65,7 +65,8 @@ Our times include ~200 ms of `kscreen-doctor` start-up before KWin commits; a re
 | Firmware crash when P2P device is created | 🔧 layer 07 was not enough: the device has no MAC address, so the first list entry is all zero. A P2P device created by hand with a valid address starts and stays up without a crash. Fix = random address when there is none (layer 12, compiled, not booted) |
 | Normal Wi-Fi with P2P enabled | ✅ connected, 2.7 ms ping after the firmware restart |
 | COPR 11407837 with both patches | ❌ firmware still asserted once at boot (13.7 s), then recovered; `p2p-dev-wlan0` listed but not usable |
-| `p2p-dev-wlan0` stays up, no WPSS crash | ⏳ |
+| `p2p-dev-wlan0` stays up, no WPSS crash | 🔧 stays up when the zero address is reserved by hand; layer 12 (random address) compiled, not booted |
+| Wi-Fi Direct connection to the TV | ❌ 1 Dec 2026: the TV is found and negotiation succeeds, then the firmware crashes when the group interface (vdev 2) is created (`EX:kernel:0x1:WLAN RT0`), 2 of 2 attempts |
 | GNOME Network Displays finds the TV, stream starts | ⏳ |
 | TV-side check over SSH (resolution, frame rate, lock time, like `display/tvsweep.sh`) | ⏳ |
 | Encoder: software x264 first; hardware H.264 via the Iris V4L2 encoder if available | ⏳ |
@@ -86,7 +87,7 @@ Our times include ~200 ms of `kscreen-doctor` start-up before KWin commits; a re
 | Windows outside the screen after a rotation | ✅ | KWin script `desktop/keep-windows-inside` |
 | Choppy screen rotation | ✅ | leftover screen-share previews from a Miracast attempt; see `desktop/ROTATION.md` |
 | Touch stops until the next wake | 🔧 | captured once (30 Nov 2026 18:07): whole panel about 74 counts above the baseline, every frame discarded; trigger unknown, see MCC45TR/senemos-uke-kernel-mainline#63 |
-| Tablet unreachable from the LAN while its own internet works | ❓ | seen once (30 Nov 2026, COPR 11407245); reconnecting Wi-Fi fixed it; broadcast/ARP receive suspected |
+| Tablet unreachable from the LAN while its own internet works | 🔧 | all broadcast/multicast frames are dropped: their security header is zero (`RX_DROP_U_UNPROTECTED`); layer 13 rebuilds it, compiled, not booted |
 | Slot-accept service fails (`uke-cdsp-pogo-firmware` refusal) | ❓ | seen on every boot of the test kernels; report to MCC45TR |
 | All CPU cores at EL2 (MCC45TR wish) | ❌ | see section 5 |
 

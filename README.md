@@ -42,6 +42,7 @@ PC:      ./input-sharing/barrier-server-setup.sh trust-client <client-sha256>
 | `touch/drift-analyse.py` | any | summary of the NT36532 per-wake drift maps |
 | `touch/wake-trace.sh` | tablet (root) | function_graph trace of screen-on for chosen functions |
 | `touch/wake-sched.sh`, `sched-analyse.py` | tablet (root) | who delays the touch boot worker (CPU, DMA, timers) |
+| `touch/stall/` | tablet (root) | recorders for the touch stall, see its README |
 | `display/ks.sh` | tablet | `kscreen-doctor` inside the Plasma session, usable over SSH |
 | `display/tvmode.sh` | tablet | set an external-display mode with a clean output restart |
 | `display/tvsweep.sh` | PC | test every mode, verified by asking a rooted LG webOS TV what it receives |
