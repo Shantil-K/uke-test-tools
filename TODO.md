@@ -69,7 +69,8 @@ Our times include ~200 ms of `kscreen-doctor` start-up before KWin commits; a re
 | Wi-Fi Direct connection to the TV | ✅ with test module (layer 16): the firmware crashes on a third station-type vdev, so WCN6750 does without a separate P2P device |
 | GNOME Network Displays finds the TV, stream starts | ✅ 1 Dec 2026 05:28: 1080p30 to the LG C2, about 130 % CPU (software H.264). Needs a stable wlan0 MAC before wpa_supplicant starts; first try fails on the firewall prompt timeout, the second works |
 | TV-side check over SSH | 🔧 resolution confirmed by the TV (1920x1080); lock time and frame rate not measured |
-| Encoder: software x264 first; hardware H.264 via the Iris V4L2 encoder if available | ⏳ |
+| Hardware H.264 encoder | 🔧 works alone (stock `odm` firmware `vpu30_2v.mbn`, 260 fps at 1080p, frames verified); patched gnome-network-displays being built |
+| TV remote pointer on the tablet (UIBC) | ⏳ after the hardware encoder; the app has no UIBC support |
 | Upstream: send both ath11k patches to linux-wireless/ath11k after testing | ⏳ |
 
 ## 3. Other open items
