@@ -94,7 +94,9 @@ Our times include ~200 ms of `kscreen-doctor` start-up before KWin commits; a re
 | Tablet unreachable from the LAN while its own internet works | ✅ COPR 11411716 (layer 13): broadcasts received (31 in 15 s, before 0), multicast ping answered; not tested over a group-key change yet |
 | Slot-accept service `uke-userdata-accept` fails | ⏸ parked | 7.3.6-32 and 7.3.6-53: `uke-cdsp-pogo-firmware` refuses ("Current-kernel additions require an exact qualified source"; `check-auto` by hand: "Stock CDSP MDT identity is not admitted"), then "Read-only helper failed". The fallback service finds no trial, so no slot change or reboot. Effect: kernel updates are installed but not written to a boot slot. uke-control 2.17.3; newer versions not tried; to report to MCC45TR |
 | Battery missing after a boot | ⏸ parked (2 Dec 2026) | our 7.3.6-53 build, 1 of 5 boots (the first RAM boot): no `qcom-battmgr-bat`, `uke-charge-protection` failed, `PMIC_RTR_ADSP_APPS ... rpmsg_dev_probe: failed: -517` in the log. Back after the next boot. Cause unknown; one boot of -32 was fine |
-| Camera clock timeout at boot | ❓ | 7.3.6-53: `CRM vote timeout` on camcc, startup messages about 5 s later than on -32. Camera I2C probe fails on both |
+| Cameras | 🔧 | 2 Dec 2026, our 7.3.6-53 build COPR 11418564: both capture at boot without test modules. RAW 3280x2460 (front) and 4208x3120 (rear) at 30 fps, colour bars correct, libcamera and PipeWire list both. Fixed: PLL0 was not running when camcc sent the CRM CAMNOC vote (5 s timeout at boot), and the rear rail check compared a short node name with a full path. libcamera 0.8.0-3.uke1 adds the OV13B10 helper (COPR 11418591) |
+| Cameras: system sleep | 🔧 | camcc never reached sync_state, so sleep failed with -16; with sync_state forced by a test module 4 of 4 sleeps worked. Patch written, not built into a kernel yet. Sleep is still refused for about 1 s after camera use |
+| Cameras: missing | ⏳ | rear autofocus (CN3927V), photo flash, colour check in good light, pink clipped highlights, orientation, crop selection of the rear driver |
 | Casting app crash after the client was killed | ⏸ parked, low priority | gnome-network-displays uke10, 2 Dec 2026: SIGSEGV in `gtk_list_box_size_allocate` some time after a local test client (dummy sink) was killed; no crash after a normal close in 1 try. Only the app closes. Not the same as the earlier abort on a failed stream |
 | Casting app abort when a stream fails | ⏳ | earlier SIGABRT (1 Dec 2026) |
 | All CPU cores at EL2 (MCC45TR wish) | ❌ | see section 5 |
@@ -121,7 +123,7 @@ did not show up here. Scoring: works = 1, partly = 0.5, broken = 0; untested ite
 | Display stability | stable | one KWin EBUSY freeze seen | 0.5 |
 | Offline charging | works | emergency mode (#60) | 0 |
 | Wi-Fi Direct / Miracast | works | in progress | 0 |
-| Cameras | front + rear | front sensor probe fails (-22) | 0 |
+| Cameras | front + rear | both capture, no autofocus or photo flash | 0.5 |
 | Virtualisation (KVM at EL2) | not available (Gunyah) | not available | 0 |
 | Bluetooth | works | ❓ not tested | — |
 | Stylus | works | ❓ | — |
