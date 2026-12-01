@@ -1,7 +1,7 @@
 # Xiaomi Pad 7 (uke) Linux — TODO and progress
 
 Kept up to date as work goes on. Kernel: MCC45TR's `senemos-uke-linux-kernel-mainline`
-7.3.6 plus our test layers (COPR `galaxyrac00n/uke-mcq-test`). Last update: 30 Nov 2026.
+7.3.6 plus our test layers (COPR `galaxyrac00n/uke-mcq-test`). Last update: 2 Dec 2026.
 
 Legend: ✅ done · 🔧 in progress · ⏳ planned · ❌ blocked/not possible · ❓ not tested yet
 
@@ -71,6 +71,9 @@ Our times include ~200 ms of `kscreen-doctor` start-up before KWin commits; a re
 | TV-side check over SSH | 🔧 resolution confirmed by the TV (1920x1080); lock time and frame rate not measured |
 | Hardware H.264 encoder | 🔧 works alone (stock `odm` firmware `vpu30_2v.mbn`, 260 fps at 1080p, frames verified); patched gnome-network-displays being built |
 | TV remote pointer on the tablet (UIBC) | ⏳ after the hardware encoder; the app has no UIBC support |
+| MCC45TR PR #66 (Wi-Fi Direct) | ✅ merged 1 Dec 2026; rewritten as one Uke-only patch in 7.3.6-53 |
+| Our 7.3.6-53 build (COPR 11414701), dummy display | ✅ 2 Dec 2026: 1080p30 H.264 + AAC, hardware encoder, rotation both ways, correct shape, 21–32 % CPU with a still screen; three Wi-Fi Direct groups started without a firmware crash |
+| Our 7.3.6-53 build, real cast to the TV | ⏳ only discovery tested |
 | Upstream: send both ath11k patches to linux-wireless/ath11k after testing | ⏳ |
 
 ## 3. Other open items
@@ -87,9 +90,13 @@ Our times include ~200 ms of `kscreen-doctor` start-up before KWin commits; a re
 | Battery icon and percentage always visible | ✅ | `desktop/battery-always.sh`; the lock-screen part is for KDE upstream |
 | Windows outside the screen after a rotation | ✅ | KWin script `desktop/keep-windows-inside` |
 | Choppy screen rotation | ✅ | leftover screen-share previews from a Miracast attempt; see `desktop/ROTATION.md` |
-| Touch stops until the next wake | 🔧 | captured once (30 Nov 2026 18:07): whole panel about 74 counts above the baseline, every frame discarded; trigger unknown, see MCC45TR/senemos-uke-kernel-mainline#63 |
+| Touch stops until the next wake | ⏸ parked (2 Dec 2026) | captured once (30 Nov 2026 18:07): whole panel about 74 counts above the baseline, every frame discarded; trigger unknown, see MCC45TR/senemos-uke-kernel-mainline#63. Not fixed in our 7.3.6-53 build |
 | Tablet unreachable from the LAN while its own internet works | ✅ COPR 11411716 (layer 13): broadcasts received (31 in 15 s, before 0), multicast ping answered; not tested over a group-key change yet |
-| Slot-accept service fails (`uke-cdsp-pogo-firmware` refusal) | ❓ | seen on every boot of the test kernels; report to MCC45TR |
+| Slot-accept service `uke-userdata-accept` fails | ⏸ parked | 7.3.6-32 and 7.3.6-53: `uke-cdsp-pogo-firmware` refuses ("Current-kernel additions require an exact qualified source"; `check-auto` by hand: "Stock CDSP MDT identity is not admitted"), then "Read-only helper failed". The fallback service finds no trial, so no slot change or reboot. Effect: kernel updates are installed but not written to a boot slot. uke-control 2.17.3; newer versions not tried; to report to MCC45TR |
+| Battery missing after a boot | ⏸ parked (2 Dec 2026) | our 7.3.6-53 build, 1 of 5 boots (the first RAM boot): no `qcom-battmgr-bat`, `uke-charge-protection` failed, `PMIC_RTR_ADSP_APPS ... rpmsg_dev_probe: failed: -517` in the log. Back after the next boot. Cause unknown; one boot of -32 was fine |
+| Camera clock timeout at boot | ❓ | 7.3.6-53: `CRM vote timeout` on camcc, startup messages about 5 s later than on -32. Camera I2C probe fails on both |
+| Casting app crash after the client was killed | ⏸ parked, low priority | gnome-network-displays uke10, 2 Dec 2026: SIGSEGV in `gtk_list_box_size_allocate` some time after a local test client (dummy sink) was killed; no crash after a normal close in 1 try. Only the app closes. Not the same as the earlier abort on a failed stream |
+| Casting app abort when a stream fails | ⏳ | earlier SIGABRT (1 Dec 2026) |
 | All CPU cores at EL2 (MCC45TR wish) | ❌ | see section 5 |
 
 ## 4. Is the kernel stable? (estimate)
