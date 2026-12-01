@@ -57,3 +57,25 @@ PC:      ./input-sharing/barrier-server-setup.sh trust-client <client-sha256>
 | `android/parse-android-wake.py` | any | stock touch/panel wake timing from dmesg |
 
 Scripts never store passwords: they use `sudo` (asks once) and key-based SSH.
+
+## Known bugs
+
+### Touch dies while the front camera is open (2 Dec 2026, parked)
+
+Treated as a one-time bug for now; to be picked up again if it happens again.
+
+- Kernel: our 7.3.6-53 test build with the camera app open on the front camera. Seen several times within
+  one session, never before it. Touch came back when the app was closed.
+- `dmesg` repeats `nt36532-uke-touch spi1.0: Touch matrix packet rejected: -74`. In
+  `/sys/bus/spi/devices/spi1.0/input_stats`, `packets` stops and `errors` rises by about 145 per second.
+- The frames arrive with a correct header, but bits are missing in the data (27xx read as 07xx, ff as 7f),
+  so the checksum fails.
+- Not every start of the app triggers it. Camera alone (headless), a moving picture alone and a kernel build
+  at 98 °C gave no errors; headless camera plus a moving picture gave 85 bad frames of 433.
+- Slower SPI reads avoid it: while failing, 5 interleaved rounds gave 0-1 good of about 218 frames at
+  19.2 MHz (the stock clock) and 217 of 217 at 12 MHz. The stock `qup-core` vote (51000) made no difference.
+- Not in the installed kernel. The unused patch reads at 12 MHz (`nvt_transfer()` in `nt36532-uke-spi.c`).
+  Why the stock system reads at 19.2 MHz without this is not known.
+
+If it happens again: note the app and camera in use, then run `cat /sys/bus/spi/devices/spi1.0/input_stats`
+twice, one second apart, and save `dmesg` before closing the app.
