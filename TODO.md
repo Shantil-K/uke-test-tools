@@ -1,7 +1,7 @@
 # Xiaomi Pad 7 (uke) Linux — TODO and progress
 
 Kept up to date as work goes on. Kernel: MCC45TR's `senemos-uke-linux-kernel-mainline`
-7.3.6 plus our test layers (COPR `galaxyrac00n/uke-mcq-test`). Last update: 2 Dec 2026.
+7.3.7 plus our test layers (COPR `galaxyrac00n/uke-mcq-test`). Last update: 3 Dec 2026.
 
 Legend: ✅ done · 🔧 in progress · ⏳ planned · ❌ blocked/not possible · ❓ not tested yet
 
@@ -91,14 +91,14 @@ Our times include ~200 ms of `kscreen-doctor` start-up before KWin commits; a re
 | Windows outside the screen after a rotation | ✅ | KWin script `desktop/keep-windows-inside` |
 | Choppy screen rotation | ✅ | leftover screen-share previews from a Miracast attempt; see `desktop/ROTATION.md` |
 | Touch stops until the next wake | ⏸ parked (2 Dec 2026) | captured once (30 Nov 2026 18:07): whole panel about 74 counts above the baseline, every frame discarded; trigger unknown, see MCC45TR/senemos-uke-kernel-mainline#63. Not fixed in our 7.3.6-53 build |
-| Touch dead, every frame rejected (-74) | ⏸ parked 2 Dec 2026, see README | bits are lost when reading frames over SPI (27xx read as 07xx) while the front camera streams in the camera app; camera alone or screen updates alone give no errors, both together do (85 of 433 without the app). Not heat or CPU load. Frames at 19.2 MHz (stock clock, same pins and drive strength): 0 good, 290 bad; 16 MHz: 0/292; 12, 9.6, 8 and 4.8 MHz: 289/0 each; 12 MHz for 15 s in the app: 2160/0. Not fixed in the installed kernel; why stock works at 19.2 MHz is not known. Interleaved while failing, 5 rounds: 19.2 MHz 0–1 good of ~218 per sample, 12 MHz 217/0, with or without the stock qup-core vote of 51000 (no effect; one earlier run that suggested otherwise was chance). The failure changes between app starts: some starts at 19.2 MHz have no errors |
+| Touch dead, every frame rejected (-74) | ✅ fixed 3 Dec 2026 | cause: the QUP serial engine clocks use firmware DFS, but `gcc-cliffs` registered them with static tables, so GENI picked the wrong DFS level and the touch SPI ran at 48 MHz instead of 19.2 MHz (also every QUP I2C bus about 2.5× too fast, IR carrier ~79 kHz instead of 38 kHz). Fix: register them as DFS clocks (MCC45TR/senemos-uke-kernel-mainline#75, asked to be on by default). Our build COPR 11427887: frame read 2.59 ms (stock 2.47 ms), Plasma Camera 40 s at 144 Hz 0 rejected of ~5770, GNOME Camera 4 of ~2900; pogo keyboard controller WN8030 now probes |
 | Camera DMA after stop | ❓ | SMMU write faults of SID 0x800 when the camera app closes or switches; source not confirmed |
 | Tablet unreachable from the LAN while its own internet works | ✅ COPR 11411716 (layer 13): broadcasts received (31 in 15 s, before 0), multicast ping answered; not tested over a group-key change yet |
 | Slot-accept service `uke-userdata-accept` fails | ⏸ parked | 7.3.6-32 and 7.3.6-53: `uke-cdsp-pogo-firmware` refuses ("Current-kernel additions require an exact qualified source"; `check-auto` by hand: "Stock CDSP MDT identity is not admitted"), then "Read-only helper failed". The fallback service finds no trial, so no slot change or reboot. Effect: kernel updates are installed but not written to a boot slot. uke-control 2.17.3; newer versions not tried; to report to MCC45TR |
 | Battery missing after a boot | ⏸ parked (2 Dec 2026) | our 7.3.6-53 build, 1 of 5 boots (the first RAM boot): no `qcom-battmgr-bat`, `uke-charge-protection` failed, `PMIC_RTR_ADSP_APPS ... rpmsg_dev_probe: failed: -517` in the log. Back after the next boot. Cause unknown; one boot of -32 was fine |
 | Cameras | 🔧 | 2 Dec 2026, our 7.3.6-53 build COPR 11418564: both capture at boot without test modules. RAW 3280x2460 (front) and 4208x3120 (rear) at 30 fps, colour bars correct, libcamera and PipeWire list both. Fixed: PLL0 was not running when camcc sent the CRM CAMNOC vote (5 s timeout at boot), and the rear rail check compared a short node name with a full path. libcamera 0.8.0-3.uke1 adds the OV13B10 helper (COPR 11418591) |
 | Cameras: system sleep | ✅ 2 Dec 2026 | test kernel COPR 11418896 (image only): camcc reaches sync_state, 3 of 3 sleeps worked with both cameras fine after each. Sleep is still refused for about 1 s after camera use |
-| Cameras: missing | ⏳ | rear autofocus (CN3927V), photo flash, colour check in good light, pink clipped highlights, orientation, crop selection of the rear driver |
+| Cameras: missing | 🔧 | see section 6 |
 | Casting app crash after the client was killed | ⏸ parked, low priority | gnome-network-displays uke10, 2 Dec 2026: SIGSEGV in `gtk_list_box_size_allocate` some time after a local test client (dummy sink) was killed; no crash after a normal close in 1 try. Only the app closes. Not the same as the earlier abort on a failed stream |
 | Casting app abort when a stream fails | ⏳ | earlier SIGABRT (1 Dec 2026) |
 | All CPU cores at EL2 (MCC45TR wish) | ❌ | see section 5 |
@@ -120,7 +120,7 @@ did not show up here. Scoring: works = 1, partly = 0.5, broken = 0; untested ite
 | Ambient light / sensors | works | works (MCC45TR's sensor fusion) | 1 |
 | Power button | works | works with the logind drop-in | 1 |
 | Touch | works, ~339 ms wake | works, wake 862 ms (improving) | 0.5 |
-| Speakers | Dolby DAP + MiSound tuning | works, no tuning, quieter | 0.5 |
+| Speakers | Dolby DAP + MiSound tuning | works at the safe gain 223, no tuning, ~9 dB quieter (see section 7) | 0.5 |
 | Online charging | PD PPS, Xiaomi auth | charges; 45 W not verified | 0.5 |
 | Display stability | stable | one KWin EBUSY freeze seen | 0.5 |
 | Offline charging | works | emergency mode (#60) | 0 |
@@ -148,3 +148,43 @@ Getting EL2 would need Gunyah replaced or bypassed in signed firmware, i.e. a **
 exploit** or a vendor-provided mechanism. The closest known approach is `slbounce`, which uses
 Qualcomm's Secure Launch path on some Snapdragon Windows laptops; whether anything similar exists for
 SM7675 is unknown. Not pursued: high risk to the device and outside normal driver work.
+
+## 6. Cameras: what is left (checked 3 Dec 2026, COPR 11427887 = MCC45TR 7.3.7-14 + our layers)
+
+Both cameras stream at 30 fps through libcamera (`cam -c1/-c2`, 30 of 30 frames).
+MCC45TR has since added the rear lens driver, rear torch, calibration readout and a
+hardware ISP path (IFE860, 7.3.7-15 to -17), so the earlier list has changed.
+
+| Item | Status | Notes |
+|---|---|---|
+| 1. Rear auto exposure: libcamera helper for the OV13B10 gain | ⏳ | still needed: Fedora libcamera 0.8.0-3 says "Failed to create camera sensor helper for ov13b10" and shows the gain as raw register values (128–1984). Our libcamera 0.8.0-3.uke1 (COPR 11418591) has the helper but is not installed after the reinstall; the helper should go upstream to libcamera |
+| 2. Basic colour tuning (black level, colour) | ⏳ | no `ov13b10.yaml` / `ov08d10.yaml`; softISP uses `uncalibrated.yaml`. MCC45TR's ISP path starts at unity white balance (7.3.7-17), not a tuning |
+| 3. Photo test in the camera app | ⏳ | needs good light and a person |
+| 4. Sleep/resume with both cameras | ✅ 2 Dec 2026 (3 of 3) | on the 7.3.6-53 test build; repeat on 7.3.7 |
+| 5. Rear sensor size info | ✅ kernel side (MCC45TR: crop offsets kept) | libcamera no longer logs errors, only warnings: no static properties for `ov13b10` (sensor delays, unit cell size). That is a libcamera database entry, no kernel build needed |
+| 6. Manual focus for the rear lens | 🔧 | kernel side done by MCC45TR: `uke-cn3927v` with `focus_absolute` 267–549 and a focus calibration cell. libcamera does not offer a lens position control yet (no lens linked to the sensor) |
+| Autofocus | ⏳ | after manual focus works in libcamera; softISP has no autofocus algorithm |
+| Photo flash | 🔧 | MCC45TR exposes the rear flash as a guarded torch LED `uke:white:torch` (2 brightness steps). Flash during a photo is not linked to any camera app |
+| Stock-quality pictures | ❌ | Qualcomm's tuning only works with its closed camera stack |
+
+## 7. Speaker gain and AudioReach protection
+
+Recorded 3 Dec 2026. Stock HyperOS uses FS19xx gain **243**; Linux starts at **223** (about 9 dB quieter).
+
+- On Android, 243 is never used alone. The audio DSP always runs the speaker protection (coil current and
+  voltage feedback, coil temperature and excursion estimate, limiter). Xiaomi tuned 243 assuming the limiter
+  is always on.
+- Without protection nothing turns the signal down: 243 is about 8.5× the power of 223 at full scale.
+  Ordinary speech and music at normal volume are probably fine; long loud, compressed or bass-heavy playback
+  can overheat the coil or bottom out the cone. That damage is permanent, and the speaker ratings are unknown.
+- On Linux the protection readback (coil temperature Q12, BSG monitor) still reads 0 or a placeholder, so it
+  cannot yet show what the speakers go through.
+- Our first PR (MCC45TR/senemos-uke-kernel-mainline#73) raised the gain without that guarantee. MCC45TR merged
+  it as 3da548a with their commit 8a59b49: start at 223; above 223 only with
+  `CONFIG_SND_SOC_FS19XX_UKE_QUALIFIED_GAIN` (off by default) **and** the AudioReach protection graph
+  configured (muted) or running (unmuted). Losing protection stops the output. We agree with this.
+- Tablet, 3 Dec 2026: option off, both `Digital Volume` controls 223, no old 243 module or PipeWire upmix left.
+- Next (safe route to stock loudness): a test build with the option on, then check that the protection
+  readback changes with load and that the limiter reduces the signal. That is the evidence MCC45TR's README
+  asks for before 243 can be the default.
+
