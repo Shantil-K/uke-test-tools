@@ -52,6 +52,8 @@ PC:      ./input-sharing/barrier-server-setup.sh trust-client <client-sha256>
 | `desktop/lockscreen-battery.patch` | tablet | the lock-screen change used by it; a `plasma-desktop` update undoes it |
 | `desktop/keep-windows-inside/` | tablet | KWin script: fits windows into the screen after a rotation. Copy to `~/.local/share/kwin/scripts/` and reload KWin; it is on by default. Turn it off in System Settings → Window Management → KWin Scripts. Tested on Plasma 6.8.3. See `desktop/ROTATION.md` |
 | `desktop/ROTATION.md` | - | how the rotation lag and the off-screen windows were found and fixed |
+| `setup/uke-update` | tablet | update and upgrade Fedora with the Uke kernel packages excluded (keeps a test kernel such as the QUP DFS fix build) and automatic kernel slot updates turned off; asks before installing. Remove the `--exclude` once MCC45TR ships the kernel you need |
+| `setup/install-update-shortcut.sh` | tablet | installs `uke-update` to `~/.local/bin` with an "Update and Upgrade" launcher on the desktop and in the app menu (Konsole) |
 | `android/stock-snapshot.sh` | rooted HyperOS | hardware/driver snapshot of stock Android |
 | `android/charger-log.sh` | rooted HyperOS | charger/PD timeline |
 | `android/parse-android-wake.py` | any | stock touch/panel wake timing from dmesg |

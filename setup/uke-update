@@ -1,0 +1,32 @@
+#!/bin/bash
+# Update and upgrade Fedora on the Pad 7, keeping the installed test kernel.
+# Kernel packages are excluded until MCC45TR ships the QUP DFS clock fix (#75).
+set -u
+CONF=/etc/senemos/kernel-update.conf
+EXCLUDE='senemos-uke-linux-kernel-mainline*'
+
+echo "== Pad 7 update ($(date '+%d %b %Y %H:%M'))"
+echo "Running kernel: $(uname -r)"
+echo
+
+# Stop automatic boot-slot updates so a newer uke-control cannot write
+# another kernel to a boot slot.
+if grep -q '^automatic=1' "$CONF" 2>/dev/null; then
+    echo "Turning off automatic kernel slot updates in $CONF"
+    sudo sed -i 's/^automatic=1/automatic=0/' "$CONF" || { echo "Could not change $CONF, stopping."; exit 1; }
+fi
+
+if sudo dnf upgrade --refresh --exclude="$EXCLUDE"; then
+    echo
+    echo "Done. Kernel packages were left unchanged."
+    if dnf needs-restarting --help >/dev/null 2>&1; then
+        dnf needs-restarting -r >/dev/null 2>&1 || echo "Restart the tablet to finish the update."
+    else
+        echo "Restart the tablet if system or desktop packages were updated."
+    fi
+else
+    echo
+    echo "dnf reported a problem; nothing above was forced. Read the messages before retrying."
+fi
+echo
+read -rp "Press Enter to close this window. "
