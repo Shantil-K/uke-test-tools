@@ -33,6 +33,11 @@ tablet:  ./input-sharing/deskflow-client-setup.sh install <PC-IP> <server-sha256
 PC:      ./input-sharing/barrier-server-setup.sh trust-client <client-sha256>
 ```
 
+## 4. Build and flash a clean Fedora image
+
+See [image/README.md](image/README.md): build MCC45TR's image on your fork's free GitHub
+ARM64 runners with `image/start-image-build.sh`, then `fastboot update` it.
+
 ## Other tools
 
 | Path | Runs on | What it does |
