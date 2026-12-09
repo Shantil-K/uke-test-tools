@@ -39,8 +39,19 @@ It takes about 1–2 hours. When it is green, download the `fedora-rawhide-uke-*
 from the run page, or:
 
 ```
-gh run download RUN_ID -R YOUR_NAME/uke-fedora-builder -p 'fedora-rawhide-uke-*.zip'
+gh run download RUN_ID -R YOUR_NAME/uke-fedora-builder -p 'fedora-rawhide-uke-*.zip' -D image
 ```
+
+`gh` unpacks the artifact into the `image` folder. Check the files, then pack them
+back into a zip for `fastboot update` (`-0` stores them uncompressed, which is quick):
+
+```
+cd image && sha256sum -c SHA256SUMS
+zip -0 ../fedora-rawhide-uke.zip *
+```
+
+The run page's download button gives the zip directly; use that instead of the
+two steps above if you prefer.
 
 Artifacts are deleted after 14 days.
 
@@ -55,7 +66,7 @@ Use fastboot 37.0.1 or newer from Google's
 2. Connect USB and check that it is seen: `fastboot devices`
 3. From the folder with the zip:
    ```
-   fastboot update ./fedora-rawhide-uke-*.zip
+   fastboot update ./fedora-rawhide-uke.zip
    ```
    It takes about 7 minutes and reboots by itself. These messages are harmless:
    `Fetching super ... FAILED (remote: 'unknown command')`, missing `.sig` files,
