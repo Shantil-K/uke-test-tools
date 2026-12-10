@@ -204,4 +204,4 @@ Recorded 3 Dec 2026. Stock HyperOS uses FS19xx gain **243**; Linux starts at **2
   - Next: open a merge request on gitlab.freedesktop.org/upower/upower. It needs a freedesktop.org account; choose which email goes on it.
 - **Charging screen (powered off):**
   - Fixed: the screen stuck on "WAITING FOR BATTERY" ([uke-linux-hardware-support#34](https://github.com/MCC45TR/uke-linux-hardware-support/pull/34)), tested on the tablet.
-  - In progress: show time to full using the same straight-line estimate as KDE, since the battery firmware reports none (`time_to_full_avg` = ENODATA on Linux, -1 on Android).
+  - Done, tested on the tablet 10 Dec: show time to full using the same straight-line estimate as KDE, since the battery firmware reports none (`time_to_full_avg` = ENODATA on Linux, -1 on Android). Test package `uke-control 3.55.1-1.2` (COPR 11468231); local branch `feature/offline-charge-time-estimate` (commit `dcae300`, on top of #34). Next: PR to MCC45TR.
