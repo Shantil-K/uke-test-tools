@@ -205,3 +205,16 @@ Recorded 3 Dec 2026. Stock HyperOS uses FS19xx gain **243**; Linux starts at **2
 - **Charging screen (powered off):**
   - Fixed: the screen stuck on "WAITING FOR BATTERY" ([uke-linux-hardware-support#34](https://github.com/MCC45TR/uke-linux-hardware-support/pull/34)), tested on the tablet.
   - Done, tested on the tablet 10 Dec: show time to full using the same straight-line estimate as KDE, since the battery firmware reports none (`time_to_full_avg` = ENODATA on Linux, -1 on Android). Test package `uke-control 3.55.1-1.2` (COPR 11468231); local branch `feature/offline-charge-time-estimate` (commit `dcae300`, on top of #34). Next: PR to MCC45TR.
+
+## 9. Browsers and Google Meet (11 Dec 2026)
+
+- Browsers find the cameras only through PipeWire. Fedora's Firefox enables this by default
+  (`media.webrtc.camera.allow-pipewire`). Helium (`chrome://flags/#enable-webrtc-pipewire-camera`)
+  and Waterfox (same Firefox pref) do not; enabled by hand on the tablet for now.
+- Idea: ship browser defaults for common browsers, or a v4l2loopback virtual webcam that works in
+  every app (needs a signed v4l2loopback module from MCC45TR).
+- Meet mirrors the self-view of every camera on desktop, including the rear one. Tested: Meet
+  ignores `facingMode: "environment"`, so a Firefox patch would not help. The feed itself is
+  correct; others see the rear camera the right way round.
+- Idea (not started): small browser extension that removes Meet's self-view mirroring when the
+  selected camera is "Rear Camera".
