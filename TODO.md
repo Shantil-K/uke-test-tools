@@ -188,3 +188,20 @@ Recorded 3 Dec 2026. Stock HyperOS uses FS19xx gain **243**; Linux starts at **2
   readback changes with load and that the limiter reduces the signal. That is the evidence MCC45TR's README
   asks for before 243 can be the default.
 
+
+## 8. Battery charge limit and time to full (10 Dec 2026)
+
+- **Charge limit (e.g. stop at 80 %): blocked, waiting for MCC45TR.**
+  - UPower and KDE don't offer a charge limit on the Pad 7, for two reasons:
+    - UPower's hardware database (`60-upower-battery.hwdb`) only matches PCs with DMI, so the Pad 7 battery (`qcom-battmgr-bat`, model `O82_8850mah_45w`) isn't covered.
+    - MCC45TR's kernel only accepts `charge_control_end_threshold` writes while `uke-control` holds a reviewed charger lease that lets standard clients in. Their Kconfig marks the threshold backend as not qualified against the charging firmware, and nothing gives UPower that permission today.
+  - Don't add the hwdb entry until MCC45TR confirms charge limits are safe and lets UPower set them. Before that, KDE would show a switch that fails or does nothing. Afterwards it's a 2-line hwdb entry matching `battery:qcom-battmgr-bat:O82_8850mah_45w:*`.
+  - Next: ask MCC45TR whether charge limits are planned.
+- **UPower time to full with a charge limit: patch ready, not sent.**
+  - The patch fixes the FIXME in `up_device_battery_report()`: with a limit on, it counts to the limit, and shows 0 above it. It also records the enabled state before refreshing.
+  - It adds a new integration test, and all 103 tests pass on UPower `master`.
+  - Saved in `upower-time-to-full/0001-up-device-battery-Count-time-to-full-to-the-charge-e.patch` in the MIPad7_Linux workspace, not in this repo.
+  - Next: open a merge request on gitlab.freedesktop.org/upower/upower. It needs a freedesktop.org account; choose which email goes on it.
+- **Charging screen (powered off):**
+  - Fixed: the screen stuck on "WAITING FOR BATTERY" ([uke-linux-hardware-support#34](https://github.com/MCC45TR/uke-linux-hardware-support/pull/34)), tested on the tablet.
+  - In progress: show time to full using the same straight-line estimate as KDE, since the battery firmware reports none (`time_to_full_avg` = ENODATA on Linux, -1 on Android).
