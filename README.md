@@ -13,6 +13,15 @@ sudo systemctl --now enable sshd
 
 or `./setup/enable-ssh.sh`, which also prints the address to connect to.
 
+If you connect from the kitty terminal, also install its terminfo on the tablet, or typing past
+the end of a line garbles the display:
+
+```
+sudo dnf install kitty-terminfo
+```
+
+`enable-ssh.sh` does this too.
+
 ## 2. Collect logs for a bug report
 
 ```
