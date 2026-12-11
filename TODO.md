@@ -218,3 +218,12 @@ Recorded 3 Dec 2026. Stock HyperOS uses FS19xx gain **243**; Linux starts at **2
   correct; others see the rear camera the right way round.
 - Idea (not started): small browser extension that removes Meet's self-view mirroring when the
   selected camera is "Rear Camera".
+
+## 10. Camera video recording (11 Dec 2026)
+
+- Fixed and tested on the tablet: recordings were empty and upside down.
+  - Auto size was the full 4208×3120 sensor frame, too large for both encoders → uke-plasma-camera PR #2.
+  - Recorded frames weren't rotated (Qt ignores frame rotation and orientation metadata) → PR #2.
+  - Iris VA-API driver refused I420 surfaces, so `h264_vaapi` always failed → uke-linux-hardware-support PR #36.
+- Open: fixed resolutions stretch 4:3 into 16:9 → uke-plasma-camera issue #3.
+- Tablet runs test builds until merged: uke-plasma-camera 1.13.0-1.3, and a replaced `/usr/lib64/dri/v4l2_drv_video.so` (original in `/var/tmp/v4l2_drv_video.so.orig`; `sudo dnf reinstall uke-core-meta` restores it).
