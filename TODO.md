@@ -227,3 +227,24 @@ Recorded 3 Dec 2026. Stock HyperOS uses FS19xx gain **243**; Linux starts at **2
   - Iris VA-API driver refused I420 surfaces, so `h264_vaapi` always failed → uke-linux-hardware-support PR #36.
 - Open: fixed resolutions stretch 4:3 into 16:9 → uke-plasma-camera issue #3.
 - Tablet runs test builds until merged: uke-plasma-camera 1.13.0-1.3, and a replaced `/usr/lib64/dri/v4l2_drv_video.so` (original in `/var/tmp/v4l2_drv_video.so.orig`; `sudo dnf reinstall uke-core-meta` restores it).
+
+## 11. Tablet stuck in fastboot: boot never accepted (13 Dec 2026)
+
+- **What happened:** the tablet stopped in fastboot. `fastboot getvar` showed `slot-unbootable:a: yes`, `slot-retry-count:a: 0`.
+  `uke-userdata-accept` fails on every boot, so slot A is never marked successful. After 7 boots the bootloader gave up on it.
+- **Recovery:** `fastboot set_active a`, then `fastboot reboot` (this resets the retries to 7).
+  **Don't use slot B:** it holds the stock Android kernel (6.1.138-android14) and bootloops.
+- **Blocker 1, CDSP firmware (fixed, draft PR):** this tablet's stock CDSP firmware isn't on MCC45TR's allowlist.
+  Its program tables match the OS4 cohort, but the complete MDT files differ, and `devauth` isn't admitted either.
+  - Fix: leave the optional CDSP/pogo firmware unprovisioned instead of failing: [uke-linux-hardware-support #37](https://github.com/MCC45TR/uke-linux-hardware-support/pull/37).
+  - Tested on the tablet: the helper prints "not an admitted cohort" and exits 0.
+- **Blocker 2, AVB-wrapped boot image (open):** acceptance then fails with "Current slot requires a unique matching running Image".
+  - The bootloader passes no `androidboot.slot_suffix`, so the updater matches the running kernel against each slot's image.
+  - `boot_image::inspect` refuses AVB footers ("Unexpected AVB/signature/trailing payload"), but the Pad 7 only boots images that have one.
+  - Needs AVB support in MCC45TR's updater; asked in #37 whether to open an issue.
+  - Until then the retries still run out after about 7 boots. Workaround: the fastboot recovery above.
+    The lasting option is setting the success bit on `boot_a` with sgdisk; not done, waiting for a decision.
+- **Test state on the tablet:**
+  - `uke-control` 3.55.1-1.4 (COPR 11480095) is installed. It ships the patched helper as `/usr/libexec/uke-control/uke-cdsp-pogo-firmware.test`.
+  - That helper replaces `/usr/libexec/uke-cdsp-pogo-firmware`.
+  - The original is at `/var/tmp/uke-cdsp-pogo-firmware.orig`; `sudo dnf reinstall uke-firmware` restores it.
